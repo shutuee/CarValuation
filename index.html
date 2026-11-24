@@ -3260,6 +3260,11 @@
           const mergedRecords = cloudRecords.map(cRec => {
             const localRec = records.find(r => r.id === cRec.id);
             if (localRec) {
+              // 若本地端有尚未同步成功且較新的變更，優先保留本地狀態並補傳至雲端
+              if (localRec._pendingSync && localRec.updatedAt && (!cRec.updatedAt || new Date(localRec.updatedAt) > new Date(cRec.updatedAt))) {
+                persistUpdate(localRec);
+                return localRec;
+              }
               if (!cRec.purchasePrice && localRec.purchasePrice) cRec.purchasePrice = localRec.purchasePrice;
               if (!cRec.actualDealPrice && localRec.actualDealPrice) cRec.actualDealPrice = localRec.actualDealPrice;
               if (!cRec.salePrice && localRec.salePrice) cRec.salePrice = localRec.salePrice;
@@ -3304,76 +3309,12 @@
       async function persistUpdate(record) {
         try {
           const result = await apiPost("update", { record: toSheetRecord(record) });
+          delete record._pendingSync;
           return normalizeRecord(result.record || record);
-        } catch (error) { return record; }
-      }
-
-      async function persistDelete(id) {
-        try { await apiPost("delete", { id }); } catch (error) { console.warn(error); }
-      }
-
-      function getFilteredRecords() {
-        const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
-        if (!keyword) return records;
-        return records.filter((record) =>
-          [
-            getSourceLabel(record),
-            ...fieldNames.map((name) => record[name]),
-            record.year,
-            record.color,
-            record.boughtDate,
-            record.bookingDate,
-            record.bookingTime,
-            record.isSold ? "已售出" : (record.isPurchased ? "已買入" : "估價進行中"),
-          ].join(" ").toLowerCase().includes(keyword),
-        );
-      }
-
-      function initWorkdayControls() {
-        if (!workdayYearSelect || !workdayMonthSelect) return;
-
-        const now = new Date();
-        const curYearStr = String(now.getFullYear());
-        const curMonthStr = String(now.getMonth() + 1).padStart(2, "0");
-
-        workdayYearSelect.innerHTML = "";
-        ["2026", "2027", "2028", "2029", "2030"].forEach(y => {
-          const opt = document.createElement("option");
-          opt.value = y;
-          opt.textContent = y;
-          workdayYearSelect.appendChild(opt);
-        });
-
-        if (Array.from(workdayYearSelect.options).some(o => o.value === curYearStr)) {
-          workdayYearSelect.value = curYearStr;
-        } else {
-          workdayYearSelect.value = "2026";
-        }
-
-        updateWorkdayMonthOptions(curMonthStr);
-      }
-
-      function updateWorkdayMonthOptions(preferredMonth) {
-        if (!workdayMonthSelect) return;
-        const selectedYear = workdayYearSelect ? workdayYearSelect.value : "2026";
-        const targetMonth = preferredMonth || workdayMonthSelect.value;
-        workdayMonthSelect.innerHTML = "";
-
-        // 2026 年刪除 01-08 月，從 09 月開始；其餘年份包含 01-12 月
-        const startMonth = (selectedYear === "2026") ? 9 : 1;
-        for (let m = startMonth; m <= 12; m++) {
-          const opt = document.createElement("option");
-          const mStr = String(m).padStart(2, "0");
-          opt.value = mStr;
-          opt.textContent = mStr;
-          workdayMonthSelect.appendChild(opt);
-        }
-
-        if (Array.from(workdayMonthSelect.options).some(o => o.value === targetMonth)) {
-          workdayMonthSelect.value = targetMonth;
-        } else {
-          const firstAvailableOpt = workdayMonthSelect.options[0]?.value || "09";
-          workdayMonthSelect.value = firstAvailableOpt;
+        } catch (error) {
+          console.error("雲端更新失敗，已標記待補傳:", error);
+          record._pendingSync = true;
+          return record;
         }
       }
 
@@ -3548,6 +3489,26 @@
 
       if (workdayYearSelect) workdayYearSelect.addEventListener("change", renderWorkdayCalendar);
       if (workdayMonthSelect) workdayMonthSelect.addEventListener("change", renderWorkdayCalendar);
+
+      function getFilteredRecords() {
+        const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        if (!keyword) return records;
+        return records.filter((r) => {
+          const searchable = [
+            getSourceLabel(r),
+            r.receivedDate,
+            r.boughtDate,
+            r.year,
+            r.model,
+            r.color,
+            r.version,
+            r.seller,
+            r.remarks,
+            r.repairItems
+          ].join(" ").toLowerCase();
+          return searchable.includes(keyword);
+        });
+      }
 
       function render() {
         const filtered = getFilteredRecords();
@@ -3815,6 +3776,7 @@
             records[idx].state = "N";
             records[idx].salePrice = "";
             records[idx].bonus = "N";
+            records[idx].updatedAt = new Date().toISOString();
             await persistUpdate(records[idx]);
             saveLocalRecords();
             render();
@@ -3882,6 +3844,7 @@
           records[idx].isPurchased = true;
           records[idx].boughtDate = buyDate.value;
           records[idx].actualDealPrice = buyActualDealPrice.value;
+          records[idx].updatedAt = new Date().toISOString();
 
           const addedNotes = [];
           if (buyNoteEachSelected) addedNotes.push("各自");
@@ -3924,6 +3887,7 @@
           records[idx].state = "Y";
           records[idx].salePrice = sellPriceInput.value;
           records[idx].bonus = sellBonusValue || "N";
+          records[idx].updatedAt = new Date().toISOString();
           await persistUpdate(records[idx]);
           saveLocalRecords();
           render();
