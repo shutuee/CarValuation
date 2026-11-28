@@ -2203,17 +2203,17 @@
             </div>
             <div class="stat-value" style="color: #b91c1c;"><span id="totalGrossProfit" style="font-size: 44px; font-weight: 900; line-height: 1.1;">0</span> <span style="font-size:18px; font-weight:700;">萬</span></div>
           </div>
-          <div style="max-height: 320px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;">
+          <div style="max-height: 360px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;">
             <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px;">
               <thead>
                 <tr>
-                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">買進日</th>
-                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 12%;">年份</th>
-                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 23%;">車型</th>
-                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">買進</th>
-                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">賣出</th>
-                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">整備</th>
-                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">毛利</th>
+                  <th style="padding: 12px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">買進日</th>
+                  <th style="padding: 12px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 12%;">年份</th>
+                  <th style="padding: 12px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 23%;">車型</th>
+                  <th style="padding: 12px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">買進</th>
+                  <th style="padding: 12px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">賣出</th>
+                  <th style="padding: 12px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">整備</th>
+                  <th style="padding: 12px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">毛利</th>
                 </tr>
               </thead>
               <tbody id="profitVehicleBody"></tbody>
@@ -4520,13 +4520,13 @@
               const tr = document.createElement("tr");
               const profitColor = profitVal >= 0 ? "#b91c1c" : "#dc2626";
               tr.innerHTML = `
-                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${formatMMDD(item.boughtDate) || "-"}</td>
-                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${item.year || "-"}</td>
-                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;"><span class="clickable-model type-sold" data-detail-id="${item.id}">${item.model || "-"}</span></td>
-                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${buyVal}</td>
-                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${sellVal}</td>
-                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${repairVal}</td>
-                <td style="padding: 8px 2px; text-align: center; font-size: 15px; font-weight: 900; color: ${profitColor}; height: auto;">${profitVal}</td>
+                <td style="padding: 14px 2px; text-align: center; font-size: 13px; line-height: 1.5; height: auto;">${formatMMDD(item.boughtDate) || "-"}</td>
+                <td style="padding: 14px 2px; text-align: center; font-size: 13px; line-height: 1.5; height: auto;">${item.year || "-"}</td>
+                <td style="padding: 14px 2px; text-align: center; font-size: 13px; line-height: 1.5; height: auto;"><span class="clickable-model type-sold" data-detail-id="${item.id}">${item.model || "-"}</span></td>
+                <td style="padding: 14px 2px; text-align: center; font-size: 13px; line-height: 1.5; height: auto;">${buyVal}</td>
+                <td style="padding: 14px 2px; text-align: center; font-size: 13px; line-height: 1.5; height: auto;">${sellVal}</td>
+                <td style="padding: 14px 2px; text-align: center; font-size: 13px; line-height: 1.5; height: auto;">${repairVal}</td>
+                <td style="padding: 14px 2px; text-align: center; font-size: 15px; font-weight: 900; color: ${profitColor}; line-height: 1.5; height: auto;">${profitVal}</td>
               `;
               profitVehicleBody.appendChild(tr);
             }
