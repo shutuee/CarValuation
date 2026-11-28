@@ -2003,7 +2003,7 @@
             <input id="salePrice" type="text" />
           </label>
           <label>
-            <span>里程</span>
+            <span>里程(萬)</span>
             <input id="km" type="text" />
           </label>
           <label>
@@ -2171,10 +2171,11 @@
               <select id="reportYearSelect" class="report-select" title="選擇統計年份"></select>
               <select id="reportMonthSelect" class="report-select" title="選擇統計月份"></select>
               <button type="button" id="reportAllMonthsBtn" class="report-all-btn">全月</button>
+              <button type="button" id="reportProfitBtn" class="report-all-btn">利</button>
             </div>
           </div>
 
-          <div class="report-stats-grid">
+          <div class="report-stats-grid" id="reportPurchaseStatsGrid">
             <div class="stat-card primary" style="position: relative;">
               <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                 <span class="stat-label" id="annualTotalLabel">年度總買進台數</span>
@@ -2190,6 +2191,35 @@
             <div class="stat-card" id="soldStatCard">
               <span class="stat-label">包含已售出</span>
               <div class="stat-value"><span id="annualSoldCount">0</span> <span style="font-size:15px; font-weight:700;">台</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-stats-grid is-hidden" id="reportProfitStatsGrid">
+          <div class="stat-card primary" style="background: #fef2f2; border-color: #b91c1c;">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+              <span class="stat-label" id="profitTotalLabel" style="color: #475569;">已售出總額毛利</span>
+              <span style="font-size: 13px; font-weight: 800; color: #475569;" id="profitSoldVehicleCount">0 台</span>
+            </div>
+            <div class="stat-value" style="color: #b91c1c;"><span id="totalGrossProfit" style="font-size: 44px; font-weight: 900; line-height: 1.1;">0</span> <span style="font-size:18px; font-weight:700;">萬</span></div>
+          </div>
+          <div style="max-height: 320px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;">
+            <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px;">
+              <thead>
+                <tr>
+                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">買進日</th>
+                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 12%;">年份</th>
+                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 23%;">車型</th>
+                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">買進</th>
+                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">賣出</th>
+                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">整備</th>
+                  <th style="padding: 8px 2px; background: #f8fafc; font-size: 13px; text-align: center; border-bottom: 1px solid #cbd5e1; width: 13%;">毛利</th>
+                </tr>
+              </thead>
+              <tbody id="profitVehicleBody"></tbody>
+            </table>
+            <div class="empty-state" id="profitVehicleEmpty" style="min-height: 90px; padding: 16px;">
+              <strong style="font-size: 15px;">此區間尚無已售出車輛</strong>
             </div>
           </div>
         </div>
@@ -2224,7 +2254,7 @@
                 <th style="padding: 8px 4px; background: #f8fafc; font-size: 14px; font-weight: 700; border-bottom: 1px solid #cbd5e1; text-align: center !important;">買進日</th>
                 <th style="padding: 8px 4px; background: #f8fafc; font-size: 14px; font-weight: 700; border-bottom: 1px solid #cbd5e1; text-align: center !important;">年份</th>
                 <th style="padding: 8px 4px; background: #f8fafc; font-size: 14px; font-weight: 700; border-bottom: 1px solid #cbd5e1; text-align: center !important;">車型</th>
-                <th style="padding: 8px 4px; background: #f8fafc; font-size: 14px; font-weight: 700; border-bottom: 1px solid #cbd5e1; text-align: center !important;">狀態</th>
+                <th id="reportVehicleLastColHeader" style="padding: 8px 4px; background: #f8fafc; font-size: 14px; font-weight: 700; border-bottom: 1px solid #cbd5e1; text-align: center !important;">狀態</th>
               </tr>
             </thead>
             <tbody id="reportVehicleBody"></tbody>
@@ -2501,6 +2531,14 @@
       const reportYearSelect = document.getElementById("reportYearSelect");
       const reportMonthSelect = document.getElementById("reportMonthSelect");
       const reportAllMonthsBtn = document.getElementById("reportAllMonthsBtn");
+      const reportProfitBtn = document.getElementById("reportProfitBtn");
+      const reportPurchaseStatsGrid = document.getElementById("reportPurchaseStatsGrid");
+      const reportProfitStatsGrid = document.getElementById("reportProfitStatsGrid");
+      const profitTotalLabel = document.getElementById("profitTotalLabel");
+      const profitSoldVehicleCount = document.getElementById("profitSoldVehicleCount");
+      const totalGrossProfit = document.getElementById("totalGrossProfit");
+      const profitVehicleBody = document.getElementById("profitVehicleBody");
+      const profitVehicleEmpty = document.getElementById("profitVehicleEmpty");
       const annualTotalLabel = document.getElementById("annualTotalLabel");
       const annualTotalPurchased = document.getElementById("annualTotalPurchased");
       const annualPurchasedCount = document.getElementById("annualPurchasedCount");
@@ -2639,7 +2677,7 @@
           { label: "報價(金額)", val: item.purchasePrice || "-" },
           { label: "買進價", val: item.actualDealPrice || "-", key: "actualDealPrice" },
           { label: "賣出價", val: item.salePrice || "-", key: "salePrice" },
-          { label: "里程", val: item.km ? `${item.km} 萬km` : "-" },
+          { label: "里程", val: formatKmDisplay(item.km) || "-" },
           { label: "顏色", val: item.color || "-" },
           { label: "車況", val: item.condition || "-" },
           { label: "版本", val: item.version || "-" },
@@ -3149,9 +3187,32 @@
 
       function normalizeKm(value) {
         if (value === "" || value === null || value === undefined) return "";
-        const number = Number(value);
-        if (!Number.isFinite(number)) return String(value);
-        return number > 1000 ? String(Math.round((number / 10000) * 10) / 10) : String(number);
+        let str = String(value).trim().replace(/,/g, "");
+        if (!str) return "";
+
+        // 處理中文「千」單位（例如 "2千" -> "0.2"）
+        const qianMatch = str.match(/^([+-]?\d*\.?\d+)\s*千/);
+        if (qianMatch) {
+          const num = parseFloat(qianMatch[1]);
+          if (Number.isFinite(num)) {
+            return String(Math.round((num / 10) * 100) / 100);
+          }
+        }
+
+        // 去除常見單位後綴（如「萬公里」、「萬km」、「萬」、「公里」、「km」）取得純數字
+        const cleaned = str.replace(/(萬公里|萬km|萬|公里|km)$/i, "").trim();
+        const number = Number(cleaned);
+        if (!Number.isFinite(number)) return str;
+
+        // 若輸入大於或等於 1000（如 2000 或 174000），自動換算為萬公里
+        if (Math.abs(number) >= 1000) {
+          return String(Math.round((number / 10000) * 100) / 100);
+        }
+        return String(number);
+      }
+
+      function formatKmDisplay(value) {
+        return normalizeKm(value);
       }
 
       function toDateInputValue(value) {
@@ -3318,6 +3379,44 @@
         }
       }
 
+      async function persistDelete(id) {
+        try {
+          await apiPost("delete", { id });
+        } catch (error) {
+          console.warn("雲端刪除失敗:", error);
+        }
+      }
+
+      function initWorkdayControls() {
+        if (!workdayYearSelect) return;
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const years = [curYear - 1, curYear, curYear + 1, curYear + 2];
+        workdayYearSelect.innerHTML = "";
+        years.forEach((y) => {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.textContent = `${y} 年`;
+          workdayYearSelect.appendChild(opt);
+        });
+        workdayYearSelect.value = String(curYear);
+        updateWorkdayMonthOptions(String(now.getMonth() + 1).padStart(2, "0"));
+      }
+
+      function updateWorkdayMonthOptions(defaultMonth) {
+        if (!workdayMonthSelect) return;
+        const prevVal = defaultMonth || workdayMonthSelect.value || String(new Date().getMonth() + 1).padStart(2, "0");
+        workdayMonthSelect.innerHTML = "";
+        for (let m = 1; m <= 12; m++) {
+          const opt = document.createElement("option");
+          const mStr = String(m).padStart(2, "0");
+          opt.value = mStr;
+          opt.textContent = `${m} 月`;
+          workdayMonthSelect.appendChild(opt);
+        }
+        workdayMonthSelect.value = prevVal;
+      }
+
       if (openWorkdayBtn) {
         openWorkdayBtn.addEventListener("click", async () => {
           initWorkdayControls();
@@ -3458,38 +3557,6 @@
         if (actualWorkedCount) actualWorkedCount.textContent = String(userWorkedDays);
       }
 
-      if (openWorkdayBtn) {
-        openWorkdayBtn.addEventListener("click", () => {
-          initWorkdayControls();
-          renderWorkdayCalendar();
-          workdayDialog.showModal();
-        });
-      }
-
-      if (closeWorkdayDialogBtn) {
-        closeWorkdayDialogBtn.addEventListener("click", () => workdayDialog.close());
-      }
-
-      if (clearWorkdayBtn) {
-        clearWorkdayBtn.addEventListener("click", () => {
-          const year = workdayYearSelect.value;
-          const month = workdayMonthSelect.value;
-          const prefix = `${year}-${month}-`;
-          
-          Object.keys(workdayRecords).forEach(key => {
-            if (key.startsWith(prefix)) {
-              delete workdayRecords[key];
-            }
-          });
-          
-          saveWorkdayRecords();
-          renderWorkdayCalendar();
-        });
-      }
-
-      if (workdayYearSelect) workdayYearSelect.addEventListener("change", renderWorkdayCalendar);
-      if (workdayMonthSelect) workdayMonthSelect.addEventListener("change", renderWorkdayCalendar);
-
       function getFilteredRecords() {
         const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
         if (!keyword) return records;
@@ -3578,7 +3645,7 @@
               <td class="col-year">${item.year}</td>
               <td class="col-model model-cell"><span class="clickable-model type-ongoing" data-detail-id="${item.id}">${item.model}</span></td>
               <td class="col-price">${item.purchasePrice}</td>
-              <td class="col-km">${item.km}</td>
+              <td class="col-km">${formatKmDisplay(item.km)}</td>
               <td class="col-color">${item.color}</td>
               <td class="col-cond">${item.condition}</td>
               <td class="col-ver">${item.version}</td>
@@ -3604,7 +3671,7 @@
               <td class="col-model model-cell"><span class="clickable-model type-purchased" data-detail-id="${item.id}">${item.model}</span></td>
               <td class="col-buy-price">${item.actualDealPrice}</td>
               <td class="col-price">${item.purchasePrice}</td>
-              <td class="col-km">${item.km}</td>
+              <td class="col-km">${formatKmDisplay(item.km)}</td>
               <td class="col-color">${item.color}</td>
               <td class="col-cond">${item.condition}</td>
               <td class="col-ver">${item.version}</td>
@@ -3631,7 +3698,7 @@
               <td class="col-model model-cell"><span class="clickable-model type-sold" data-detail-id="${item.id}">${item.model}</span></td>
               <td class="col-buy-price">${item.actualDealPrice}</td>
               <td class="col-sell-price">${item.salePrice}</td>
-              <td class="col-km">${item.km}</td>
+              <td class="col-km">${formatKmDisplay(item.km)}</td>
               <td class="col-color">${item.color}</td>
               <td class="col-cond">${item.condition}</td>
               <td class="col-ver">${item.version}</td>
@@ -3726,7 +3793,7 @@
           purchasePrice: fields.purchasePrice.value,
           actualDealPrice: fields.actualDealPrice.value,
           salePrice: fields.salePrice.value,
-          km: fields.km.value,
+          km: normalizeKm(fields.km.value),
           colorType: colorTypeVal,
           colorCustom: colorCustomVal,
           color: colorTypeVal === CUSTOM_SOURCE ? colorCustomVal : colorTypeVal,
@@ -4248,7 +4315,27 @@
 
       if (openReportVehicleListBtn) {
         openReportVehicleListBtn.addEventListener("click", () => {
-          renderReportVehicleList();
+          renderReportVehicleList("all");
+          reportVehicleDialog.showModal();
+        });
+      }
+
+      if (annualPurchasedCount) {
+        annualPurchasedCount.style.cursor = "pointer";
+        annualPurchasedCount.style.textDecoration = "underline";
+        annualPurchasedCount.title = "點擊查看已買入 (在庫) 車輛清單";
+        annualPurchasedCount.addEventListener("click", () => {
+          renderReportVehicleList("purchased");
+          reportVehicleDialog.showModal();
+        });
+      }
+
+      if (annualSoldCount) {
+        annualSoldCount.style.cursor = "pointer";
+        annualSoldCount.style.textDecoration = "underline";
+        annualSoldCount.title = "點擊查看已售出車輛清單";
+        annualSoldCount.addEventListener("click", () => {
+          renderReportVehicleList("sold");
           reportVehicleDialog.showModal();
         });
       }
@@ -4297,6 +4384,7 @@
           }
         }
         if (reportAllMonthsBtn) reportAllMonthsBtn.classList.remove("is-active");
+        if (reportProfitBtn) reportProfitBtn.classList.remove("is-active");
       }
 
       if (reportYearSelect) reportYearSelect.addEventListener("change", renderReportModalData);
@@ -4316,13 +4404,142 @@
           renderReportModalData();
         });
       }
+      if (reportProfitBtn) {
+        reportProfitBtn.addEventListener("click", () => {
+          reportProfitBtn.classList.toggle("is-active");
+          renderReportModalData();
+        });
+      }
+
+      function parsePriceInWan(val) {
+        if (!val) return 0;
+        const str = String(val).replace(/,/g, "").trim();
+        const match = str.match(/-?\d+(\.\d+)?/);
+        return match ? parseFloat(match[0]) : 0;
+      }
+
+      function parseRepairCostInWan(text) {
+        if (!text) return 0;
+        let raw = String(text).replace(/,/g, "").trim();
+
+        // 若文字包含等號（例如 "引擎腳4700/共3支+2000工資+2000前雷達=8735"），優先擷取最後一個等號後的總金額
+        if (raw.includes("=")) {
+          const afterEq = raw.split("=").pop().trim();
+          const eqMatch = afterEq.match(/(\d+(?:\.\d+)?)\s*(萬|千|元)?/);
+          if (eqMatch) {
+            const num = parseFloat(eqMatch[1]);
+            const unit = eqMatch[2] || "";
+            if (!isNaN(num)) {
+              let wanVal = num;
+              if (unit === "萬") wanVal = num;
+              else if (unit === "千") wanVal = num / 10;
+              else if (unit === "元") wanVal = num / 10000;
+              else wanVal = num >= 100 ? num / 10000 : num;
+              return Math.round(wanVal * 10000) / 10000;
+            }
+          }
+        }
+
+        // 若無等號，排除年份、常見排氣量標示與數量單位（如 3支、2條、4顆）
+        const cleanedText = raw
+          .replace(/\b(19|20)\d{2}\b/g, " ")
+          .replace(/(?<![0-9.])(1\.[0-9]|2\.[0-5]|3\.[0-5])(?![0-9.萬千元])/g, " ")
+          .replace(/\d+(?:\.\d+)?\s*(支|條|顆|個|組|片|瓶|罐|台|次)/g, " ");
+
+        const regex = /(\d+(?:\.\d+)?)\s*(萬|千|元)?/g;
+        let totalWan = 0;
+        let match;
+        while ((match = regex.exec(cleanedText)) !== null) {
+          const num = parseFloat(match[1]);
+          const unit = match[2] || "";
+          if (isNaN(num)) continue;
+          if (unit === "萬") {
+            totalWan += num;
+          } else if (unit === "千") {
+            totalWan += num / 10;
+          } else if (unit === "元") {
+            totalWan += num / 10000;
+          } else {
+            totalWan += num >= 100 ? num / 10000 : num;
+          }
+        }
+        return Math.round(totalWan * 10000) / 10000;
+      }
 
       function renderReportModalData() {
         const selYear = reportYearSelect.value;
         const isAllMonthsActive = reportAllMonthsBtn && reportAllMonthsBtn.classList.contains("is-active");
+        const isProfitMode = reportProfitBtn && reportProfitBtn.classList.contains("is-active");
         const selMonth = isAllMonthsActive ? "all" : reportMonthSelect.value;
 
         const isMonthAll = (selMonth === "all");
+
+        if (isProfitMode) {
+          if (reportMonthSelect) reportMonthSelect.style.display = "";
+          if (reportAllMonthsBtn) reportAllMonthsBtn.style.display = "inline-flex";
+          if (reportPurchaseStatsGrid) reportPurchaseStatsGrid.classList.add("is-hidden");
+          if (channelBreakdownWrap) channelBreakdownWrap.style.display = "none";
+          if (reportProfitStatsGrid) reportProfitStatsGrid.classList.remove("is-hidden");
+
+          if (profitTotalLabel) {
+            profitTotalLabel.textContent = isMonthAll ? `${selYear} 年度已售出總額毛利` : `${parseInt(selMonth, 10)} 月份已售出總額毛利`;
+          }
+
+          const soldVehicles = records.filter(r => {
+            if (!r.isSold) return false;
+            const refDate = r.boughtDate || r.receivedDate || "";
+            if (!refDate) return false;
+            const y = refDate.slice(0, 4);
+            if (y !== selYear) return false;
+            if (!isMonthAll) {
+              const m = getRecordMonth(refDate);
+              if (m !== selMonth) return false;
+            }
+            return true;
+          });
+
+          soldVehicles.sort((a, b) => {
+            const dA = dateValueToNumber(a.boughtDate || a.receivedDate) || 0;
+            const dB = dateValueToNumber(b.boughtDate || b.receivedDate) || 0;
+            return dA - dB;
+          });
+
+          let sumProfit = 0;
+          if (profitVehicleBody) profitVehicleBody.innerHTML = "";
+          if (profitVehicleEmpty) profitVehicleEmpty.classList.toggle("is-visible", soldVehicles.length === 0);
+          if (profitSoldVehicleCount) profitSoldVehicleCount.textContent = `${soldVehicles.length} 台`;
+
+          soldVehicles.forEach(item => {
+            const buyVal = parsePriceInWan(item.actualDealPrice);
+            const sellVal = parsePriceInWan(item.salePrice);
+            const repairVal = parseRepairCostInWan(item.repairItems);
+            const profitVal = Math.round((sellVal - buyVal - repairVal) * 100) / 100;
+            sumProfit += profitVal;
+
+            if (profitVehicleBody) {
+              const tr = document.createElement("tr");
+              const profitColor = profitVal >= 0 ? "#b91c1c" : "#dc2626";
+              tr.innerHTML = `
+                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${formatMMDD(item.boughtDate) || "-"}</td>
+                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${item.year || "-"}</td>
+                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;"><span class="clickable-model type-sold" data-detail-id="${item.id}">${item.model || "-"}</span></td>
+                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${buyVal}</td>
+                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${sellVal}</td>
+                <td style="padding: 8px 2px; text-align: center; font-size: 13px; height: auto;">${repairVal}</td>
+                <td style="padding: 8px 2px; text-align: center; font-size: 15px; font-weight: 900; color: ${profitColor}; height: auto;">${profitVal}</td>
+              `;
+              profitVehicleBody.appendChild(tr);
+            }
+          });
+
+          sumProfit = Math.round(sumProfit * 100) / 100;
+          if (totalGrossProfit) totalGrossProfit.textContent = String(sumProfit);
+          return;
+        }
+
+        if (reportPurchaseStatsGrid) reportPurchaseStatsGrid.classList.remove("is-hidden");
+        if (reportProfitStatsGrid) reportProfitStatsGrid.classList.add("is-hidden");
+
         if (annualTotalLabel) {
           annualTotalLabel.textContent = (isMonthAll || selYear === "2025") ? `${selYear} 年度總買進台數` : `${parseInt(selMonth, 10)} 月份買進台數`;
         }
@@ -4395,9 +4612,14 @@
         }
       }
 
-      function renderReportVehicleList() {
+      function renderReportVehicleList(filterStatus = "all") {
         if (!reportVehicleBody) return;
         reportVehicleBody.innerHTML = "";
+
+        const lastColHeader = document.getElementById("reportVehicleLastColHeader");
+        if (lastColHeader) {
+          lastColHeader.textContent = filterStatus === "purchased" ? "買進價" : "狀態";
+        }
 
         const selYear = reportYearSelect.value;
         const isAllMonthsActive = reportAllMonthsBtn && reportAllMonthsBtn.classList.contains("is-active");
@@ -4406,11 +4628,16 @@
 
         if (reportVehicleDialogTitle) {
           const mText = isMonthAll ? "全年" : `${parseInt(selMonth, 10)}月`;
-          reportVehicleDialogTitle.textContent = `${selYear}年 ${mText} 車輛清單`;
+          let statusLabel = "車輛清單";
+          if (filterStatus === "purchased") statusLabel = "已買入 (在庫) 清單";
+          else if (filterStatus === "sold") statusLabel = "已售出清單";
+          reportVehicleDialogTitle.textContent = `${selYear}年 ${mText} ${statusLabel}`;
         }
 
         const matchedVehicles = records.filter(r => {
           if (!r.isPurchased && !r.isSold) return false;
+          if (filterStatus === "purchased" && r.isSold) return false;
+          if (filterStatus === "sold" && !r.isSold) return false;
           if (!r.boughtDate) return false;
           const y = r.boughtDate.slice(0, 4);
           if (y !== selYear) return false;
@@ -4431,15 +4658,16 @@
 
         matchedVehicles.forEach(item => {
           const tr = document.createElement("tr");
-          const statusText = item.isSold ? "已售出" : "已買入";
-          const statusColor = item.isSold ? "#d97706" : "#16a34a";
+          const isPurchasedFilter = (filterStatus === "purchased");
+          const lastColText = isPurchasedFilter ? (item.actualDealPrice || "-") : (item.isSold ? "已售出" : "已買入");
+          const lastColColor = isPurchasedFilter ? "#0f172a" : (item.isSold ? "#d97706" : "#16a34a");
           const typeClass = item.isSold ? "type-sold" : "type-purchased";
 
           tr.innerHTML = `
             <td style="padding: 8px 4px; text-align: center !important; font-size: 13px;">${formatMMDD(item.boughtDate)}</td>
             <td style="padding: 8px 4px; text-align: center !important; font-size: 13px;">${item.year}</td>
             <td style="padding: 8px 4px; text-align: center !important; font-size: 13px;"><span class="clickable-model ${typeClass}" data-detail-id="${item.id}">${item.model}</span></td>
-            <td style="padding: 8px 4px; text-align: center !important; font-size: 13px; font-weight: 800; color: ${statusColor};">${statusText}</td>
+            <td style="padding: 8px 4px; text-align: center !important; font-size: 13px; font-weight: 800; color: ${lastColColor};">${lastColText}</td>
           `;
 
           reportVehicleBody.appendChild(tr);
