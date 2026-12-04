@@ -2197,16 +2197,16 @@
         </div>
 
         <div class="report-stats-grid is-hidden" id="reportMonthlyChartGrid">
-          <div class="stat-card" style="padding: 16px; gap: 14px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <div class="stat-card" style="padding: 14px 10px; gap: 14px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 0 4px;">
               <span class="stat-label" id="monthlyChartTitle" style="font-size: 15px; font-weight: 800; color: #0f172a;">2026 年每月買進台數統計</span>
               <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 700; color: #475569;">
                 <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #f59e0b; display: inline-block;"></span>已售出</span>
                 <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #16a34a; display: inline-block;"></span>在庫</span>
               </div>
             </div>
-            <div style="overflow-x: auto; padding-bottom: 4px;">
-              <div id="monthlyStackedChartContainer" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: 240px; min-width: 480px; padding: 26px 8px 0 8px; border-bottom: 2px solid #94a3b8;">
+            <div style="width: 100%; overflow: hidden; padding-bottom: 4px;">
+              <div id="monthlyStackedChartContainer" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; height: 230px; width: 100%; padding: 24px 2px 0 2px; border-bottom: 2px solid #94a3b8; box-sizing: border-box;">
                 <!-- JS 動態生成 1~12 月堆疊長條圖 -->
               </div>
             </div>
@@ -4566,31 +4566,31 @@
               const unsoldHeightPx = Math.max(0, totalHeightPx - soldHeightPx);
 
               const col = document.createElement("div");
-              col.style.cssText = "flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 30px; position: relative;";
+              col.style.cssText = "flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; position: relative;";
 
               const totalLabelHtml = d.total > 0
-                ? `<div style="font-size: 12px; font-weight: 800; color: #0f172a; margin-bottom: 4px; line-height: 1;">${d.total}</div>`
-                : `<div style="font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; line-height: 1;">0</div>`;
+                ? `<div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-bottom: 3px; line-height: 1;">${d.total}</div>`
+                : `<div style="font-size: 10px; font-weight: 700; color: #94a3b8; margin-bottom: 3px; line-height: 1;">0</div>`;
 
               const soldBlockHtml = d.sold > 0
-                ? `<div title="${d.month}月 已售出: ${d.sold} 台" style="width: 100%; height: ${soldHeightPx}px; min-height: 18px; background: #f59e0b; color: #0f172a; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border-radius: ${d.unsold === 0 ? '4px 4px 0 0' : '4px 4px 0 0'};">${d.sold}</div>`
+                ? `<div title="${d.month}月 已售出: ${d.sold} 台" style="width: 100%; height: ${soldHeightPx}px; min-height: 16px; background: #f59e0b; color: #0f172a; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; border-radius: 3px 3px 0 0;">${d.sold}</div>`
                 : "";
 
               const unsoldBlockHtml = d.unsold > 0
-                ? `<div title="${d.month}月 在庫: ${d.unsold} 台" style="width: 100%; height: ${unsoldHeightPx}px; min-height: 18px; background: #16a34a; color: #ffffff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border-radius: ${d.sold === 0 ? '4px 4px 0 0' : '0'};">${d.unsold}</div>`
+                ? `<div title="${d.month}月 在庫: ${d.unsold} 台" style="width: 100%; height: ${unsoldHeightPx}px; min-height: 16px; background: #16a34a; color: #ffffff; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; border-radius: ${d.sold === 0 ? '3px 3px 0 0' : '0'};">${d.unsold}</div>`
                 : "";
 
               col.innerHTML = `
                 ${totalLabelHtml}
-                <div style="width: 76%; max-width: 34px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;">
+                <div style="width: 88%; max-width: 30px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;">
                   ${soldBlockHtml}
                   ${unsoldBlockHtml}
                 </div>
-                <div style="position: absolute; bottom: -24px; font-size: 12px; font-weight: 700; color: #475569; white-space: nowrap;">${d.month}月</div>
+                <div style="position: absolute; bottom: -22px; font-size: 10px; font-weight: 700; color: #475569; white-space: nowrap; letter-spacing: -0.5px;">${d.month}月</div>
               `;
               monthlyStackedChartContainer.appendChild(col);
             });
-            monthlyStackedChartContainer.style.marginBottom = "24px";
+            monthlyStackedChartContainer.style.marginBottom = "22px";
           }
           return;
         }
