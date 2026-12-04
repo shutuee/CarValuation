@@ -2170,7 +2170,8 @@
             <div class="report-controls">
               <select id="reportYearSelect" class="report-select" title="選擇統計年份"></select>
               <select id="reportMonthSelect" class="report-select" title="選擇統計月份"></select>
-              <button type="button" id="reportAllMonthsBtn" class="report-all-btn">全月</button>
+              <button type="button" id="reportAllMonthsBtn" class="report-all-btn">全年</button>
+              <button type="button" id="reportMonthlyChartBtn" class="report-all-btn">每月</button>
               <button type="button" id="reportProfitBtn" class="report-all-btn">利</button>
             </div>
           </div>
@@ -2191,6 +2192,23 @@
             <div class="stat-card" id="soldStatCard">
               <span class="stat-label">包含已售出</span>
               <div class="stat-value"><span id="annualSoldCount">0</span> <span style="font-size:15px; font-weight:700;">台</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-stats-grid is-hidden" id="reportMonthlyChartGrid">
+          <div class="stat-card" style="padding: 16px; gap: 14px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <span class="stat-label" id="monthlyChartTitle" style="font-size: 15px; font-weight: 800; color: #0f172a;">2026 年每月買進台數統計</span>
+              <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 700; color: #475569;">
+                <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #f59e0b; display: inline-block;"></span>已售出</span>
+                <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #16a34a; display: inline-block;"></span>在庫</span>
+              </div>
+            </div>
+            <div style="overflow-x: auto; padding-bottom: 4px;">
+              <div id="monthlyStackedChartContainer" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: 240px; min-width: 480px; padding: 26px 8px 0 8px; border-bottom: 2px solid #94a3b8;">
+                <!-- JS 動態生成 1~12 月堆疊長條圖 -->
+              </div>
             </div>
           </div>
         </div>
@@ -2531,8 +2549,12 @@
       const reportYearSelect = document.getElementById("reportYearSelect");
       const reportMonthSelect = document.getElementById("reportMonthSelect");
       const reportAllMonthsBtn = document.getElementById("reportAllMonthsBtn");
+      const reportMonthlyChartBtn = document.getElementById("reportMonthlyChartBtn");
       const reportProfitBtn = document.getElementById("reportProfitBtn");
       const reportPurchaseStatsGrid = document.getElementById("reportPurchaseStatsGrid");
+      const reportMonthlyChartGrid = document.getElementById("reportMonthlyChartGrid");
+      const monthlyChartTitle = document.getElementById("monthlyChartTitle");
+      const monthlyStackedChartContainer = document.getElementById("monthlyStackedChartContainer");
       const reportProfitStatsGrid = document.getElementById("reportProfitStatsGrid");
       const profitTotalLabel = document.getElementById("profitTotalLabel");
       const profitSoldVehicleCount = document.getElementById("profitSoldVehicleCount");
@@ -4384,6 +4406,7 @@
           }
         }
         if (reportAllMonthsBtn) reportAllMonthsBtn.classList.remove("is-active");
+        if (reportMonthlyChartBtn) reportMonthlyChartBtn.classList.remove("is-active");
         if (reportProfitBtn) reportProfitBtn.classList.remove("is-active");
       }
 
@@ -4391,22 +4414,38 @@
       if (reportMonthSelect) {
         reportMonthSelect.addEventListener("change", () => {
           if (reportAllMonthsBtn) reportAllMonthsBtn.classList.remove("is-active");
+          if (reportMonthlyChartBtn) reportMonthlyChartBtn.classList.remove("is-active");
           renderReportModalData();
         });
       }
       if (reportAllMonthsBtn) {
         reportAllMonthsBtn.addEventListener("click", () => {
-          if (reportAllMonthsBtn.classList.contains("is-active")) {
-            reportAllMonthsBtn.classList.remove("is-active");
-          } else {
-            reportAllMonthsBtn.classList.add("is-active");
+          const willActivate = !reportAllMonthsBtn.classList.contains("is-active");
+          reportAllMonthsBtn.classList.toggle("is-active", willActivate);
+          if (willActivate) {
+            if (reportMonthlyChartBtn) reportMonthlyChartBtn.classList.remove("is-active");
+          }
+          renderReportModalData();
+        });
+      }
+      if (reportMonthlyChartBtn) {
+        reportMonthlyChartBtn.addEventListener("click", () => {
+          const willActivate = !reportMonthlyChartBtn.classList.contains("is-active");
+          reportMonthlyChartBtn.classList.toggle("is-active", willActivate);
+          if (willActivate) {
+            if (reportAllMonthsBtn) reportAllMonthsBtn.classList.remove("is-active");
+            if (reportProfitBtn) reportProfitBtn.classList.remove("is-active");
           }
           renderReportModalData();
         });
       }
       if (reportProfitBtn) {
         reportProfitBtn.addEventListener("click", () => {
-          reportProfitBtn.classList.toggle("is-active");
+          const willActivate = !reportProfitBtn.classList.contains("is-active");
+          reportProfitBtn.classList.toggle("is-active", willActivate);
+          if (willActivate) {
+            if (reportMonthlyChartBtn) reportMonthlyChartBtn.classList.remove("is-active");
+          }
           renderReportModalData();
         });
       }
@@ -4468,15 +4507,101 @@
 
       function renderReportModalData() {
         const selYear = reportYearSelect.value;
+        if (selYear === "2025") {
+          if (reportAllMonthsBtn) reportAllMonthsBtn.classList.remove("is-active");
+          if (reportMonthlyChartBtn) reportMonthlyChartBtn.classList.remove("is-active");
+          if (reportProfitBtn) reportProfitBtn.classList.remove("is-active");
+        }
         const isAllMonthsActive = reportAllMonthsBtn && reportAllMonthsBtn.classList.contains("is-active");
+        const isMonthlyChartMode = reportMonthlyChartBtn && reportMonthlyChartBtn.classList.contains("is-active");
         const isProfitMode = reportProfitBtn && reportProfitBtn.classList.contains("is-active");
         const selMonth = isAllMonthsActive ? "all" : reportMonthSelect.value;
 
         const isMonthAll = (selMonth === "all");
 
+        if (isMonthlyChartMode) {
+          if (reportMonthSelect) reportMonthSelect.style.display = "";
+          if (reportAllMonthsBtn) reportAllMonthsBtn.style.display = "inline-flex";
+          if (reportMonthlyChartBtn) reportMonthlyChartBtn.style.display = "inline-flex";
+          if (reportProfitBtn) reportProfitBtn.style.display = "inline-flex";
+          if (reportPurchaseStatsGrid) reportPurchaseStatsGrid.classList.add("is-hidden");
+          if (reportProfitStatsGrid) reportProfitStatsGrid.classList.add("is-hidden");
+          if (channelBreakdownWrap) channelBreakdownWrap.style.display = "none";
+          if (reportMonthlyChartGrid) reportMonthlyChartGrid.classList.remove("is-hidden");
+
+          if (monthlyChartTitle) {
+            monthlyChartTitle.textContent = `${selYear} 年每月買進台數統計`;
+          }
+
+          const monthlyData = Array.from({ length: 12 }, (_, idx) => ({
+            month: idx + 1,
+            sold: 0,
+            unsold: 0,
+            total: 0
+          }));
+
+          records.forEach(r => {
+            if (!r.isPurchased && !r.isSold) return;
+            if (!r.boughtDate) return;
+            if (r.boughtDate.slice(0, 4) !== selYear) return;
+            const mNum = parseInt(getRecordMonth(r.boughtDate), 10);
+            if (mNum >= 1 && mNum <= 12) {
+              if (r.isSold) {
+                monthlyData[mNum - 1].sold += 1;
+              } else {
+                monthlyData[mNum - 1].unsold += 1;
+              }
+              monthlyData[mNum - 1].total += 1;
+            }
+          });
+
+          const maxTotal = Math.max(1, ...monthlyData.map(d => d.total));
+          const maxBarHeightPx = 175;
+
+          if (monthlyStackedChartContainer) {
+            monthlyStackedChartContainer.innerHTML = "";
+            monthlyData.forEach(d => {
+              const totalHeightPx = d.total > 0 ? Math.max(22, Math.round((d.total / maxTotal) * maxBarHeightPx)) : 0;
+              const soldHeightPx = d.total > 0 ? Math.round((d.sold / d.total) * totalHeightPx) : 0;
+              const unsoldHeightPx = Math.max(0, totalHeightPx - soldHeightPx);
+
+              const col = document.createElement("div");
+              col.style.cssText = "flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 30px; position: relative;";
+
+              const totalLabelHtml = d.total > 0
+                ? `<div style="font-size: 12px; font-weight: 800; color: #0f172a; margin-bottom: 4px; line-height: 1;">${d.total}</div>`
+                : `<div style="font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; line-height: 1;">0</div>`;
+
+              const soldBlockHtml = d.sold > 0
+                ? `<div title="${d.month}月 已售出: ${d.sold} 台" style="width: 100%; height: ${soldHeightPx}px; min-height: 18px; background: #f59e0b; color: #0f172a; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border-radius: ${d.unsold === 0 ? '4px 4px 0 0' : '4px 4px 0 0'};">${d.sold}</div>`
+                : "";
+
+              const unsoldBlockHtml = d.unsold > 0
+                ? `<div title="${d.month}月 在庫: ${d.unsold} 台" style="width: 100%; height: ${unsoldHeightPx}px; min-height: 18px; background: #16a34a; color: #ffffff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border-radius: ${d.sold === 0 ? '4px 4px 0 0' : '0'};">${d.unsold}</div>`
+                : "";
+
+              col.innerHTML = `
+                ${totalLabelHtml}
+                <div style="width: 76%; max-width: 34px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;">
+                  ${soldBlockHtml}
+                  ${unsoldBlockHtml}
+                </div>
+                <div style="position: absolute; bottom: -24px; font-size: 12px; font-weight: 700; color: #475569; white-space: nowrap;">${d.month}月</div>
+              `;
+              monthlyStackedChartContainer.appendChild(col);
+            });
+            monthlyStackedChartContainer.style.marginBottom = "24px";
+          }
+          return;
+        }
+
+        if (reportMonthlyChartGrid) reportMonthlyChartGrid.classList.add("is-hidden");
+
         if (isProfitMode) {
           if (reportMonthSelect) reportMonthSelect.style.display = "";
           if (reportAllMonthsBtn) reportAllMonthsBtn.style.display = "inline-flex";
+          if (reportMonthlyChartBtn) reportMonthlyChartBtn.style.display = "inline-flex";
+          if (reportProfitBtn) reportProfitBtn.style.display = "inline-flex";
           if (reportPurchaseStatsGrid) reportPurchaseStatsGrid.classList.add("is-hidden");
           if (channelBreakdownWrap) channelBreakdownWrap.style.display = "none";
           if (reportProfitStatsGrid) reportProfitStatsGrid.classList.remove("is-hidden");
@@ -4549,6 +4674,8 @@
         if (selYear === "2025") {
           if (reportMonthSelect) reportMonthSelect.style.display = "none";
           if (reportAllMonthsBtn) reportAllMonthsBtn.style.display = "none";
+          if (reportMonthlyChartBtn) reportMonthlyChartBtn.style.display = "none";
+          if (reportProfitBtn) reportProfitBtn.style.display = "none";
           if (subStatsRow) subStatsRow.style.display = "none";
           if (openReportVehicleListBtn) openReportVehicleListBtn.style.display = "none";
           if (annualTotalPurchased) annualTotalPurchased.textContent = "30";
@@ -4561,6 +4688,8 @@
 
         if (reportMonthSelect) reportMonthSelect.style.display = "";
         if (reportAllMonthsBtn) reportAllMonthsBtn.style.display = "inline-flex";
+        if (reportMonthlyChartBtn) reportMonthlyChartBtn.style.display = "inline-flex";
+        if (reportProfitBtn) reportProfitBtn.style.display = "inline-flex";
         if (subStatsRow) subStatsRow.style.display = "";
         if (openReportVehicleListBtn) openReportVehicleListBtn.style.display = "inline-flex";
         if (channelBreakdownWrap) channelBreakdownWrap.style.display = "flex";
