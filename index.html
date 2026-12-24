@@ -2079,6 +2079,7 @@
         </div>
         <div class="form-actions">
           <button class="secondary" type="button" id="resetButton">清除</button>
+          <button class="action-blue is-hidden" type="button" id="returnToOngoingBtn">回進行中</button>
           <button type="submit" class="action-red" id="submitValuationBtn">新增估價</button>
           <button type="submit" class="action-green" id="submitPurchasedBtn">新增買進</button>
         </div>
@@ -2521,6 +2522,7 @@
       const yearCustomWrap = document.getElementById("yearCustomWrap");
       const colorCustomWrap = document.getElementById("colorCustomWrap");
       const resetButton = document.getElementById("resetButton");
+      const returnToOngoingBtn = document.getElementById("returnToOngoingBtn");
       const submitValuationBtn = document.getElementById("submitValuationBtn");
       const submitPurchasedBtn = document.getElementById("submitPurchasedBtn");
 
@@ -3180,10 +3182,14 @@
           submitValuationBtn.classList.add("is-hidden");
           submitPurchasedBtn.classList.remove("is-hidden");
           submitPurchasedBtn.textContent = "儲存";
+          if (returnToOngoingBtn) {
+            returnToOngoingBtn.classList.toggle("is-hidden", Boolean(record.isSold));
+          }
         } else {
           submitValuationBtn.classList.remove("is-hidden");
           submitValuationBtn.textContent = "儲存";
           submitPurchasedBtn.classList.add("is-hidden");
+          if (returnToOngoingBtn) returnToOngoingBtn.classList.add("is-hidden");
         }
 
         valuationDialog.showModal();
@@ -3199,6 +3205,7 @@
         submitValuationBtn.textContent = "新增估價";
         submitPurchasedBtn.classList.remove("is-hidden");
         submitPurchasedBtn.textContent = "新增買進";
+        if (returnToOngoingBtn) returnToOngoingBtn.classList.add("is-hidden");
 
         updateCustomVisibilities();
       }
@@ -3786,6 +3793,23 @@
 
       if (resetButton) {
         resetButton.addEventListener("click", resetForm);
+      }
+
+      if (returnToOngoingBtn) {
+        returnToOngoingBtn.addEventListener("click", async () => {
+          const recId = fields.recordId.value;
+          const idx = records.findIndex(r => r.id === recId);
+          if (idx >= 0) {
+            records[idx].isPurchased = false;
+            records[idx].isSold = false;
+            records[idx].state = "N";
+            records[idx].updatedAt = new Date().toISOString();
+            await persistUpdate(records[idx]);
+            saveLocalRecords();
+            render();
+          }
+          valuationDialog.close();
+        });
       }
 
       form.addEventListener("submit", async (e) => {
