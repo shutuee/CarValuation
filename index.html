@@ -3306,10 +3306,9 @@
         const data = await response.json();
         if (!data.ok) throw new Error(data.error || "讀取 Google Sheet 失敗");
         
-        // 雲端與本地打卡紀錄進行雙向智能「聯集」合併，絕不遺漏任何裝置點擊的日期
+        // 完全以雲端試算表的 Workdays 分頁為準，避免舊的本地快取（如已取消的日期）殘留
         if (data.workdayRecords && typeof data.workdayRecords === "object") {
-          const mergedWorkdays = { ...workdayRecords, ...data.workdayRecords };
-          workdayRecords = mergedWorkdays;
+          workdayRecords = { ...data.workdayRecords };
           saveWorkdayRecords();
         }
 
