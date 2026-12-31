@@ -2365,14 +2365,14 @@
         <div class="report-stats-grid is-hidden" id="reportMonthlyChartGrid">
           <div class="stat-card primary" style="background: #fef2f2; border-color: #b91c1c;">
             <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
-              <span class="stat-label" id="monthlyChartProfitLabel" style="color: #475569;">2026 年度已售出總額毛利</span>
+              <span class="stat-label" id="monthlyChartProfitLabel" style="color: #475569;">2026年已售出總毛利</span>
               <span style="font-size: 13px; font-weight: 800; color: #475569;" id="monthlyChartSoldVehicleCount">0 台</span>
             </div>
             <div class="stat-value" style="color: #b91c1c;"><span id="monthlyChartTotalGrossProfit" style="font-size: 44px; font-weight: 900; line-height: 1.1;">0</span> <span style="font-size:18px; font-weight:700;">萬</span></div>
           </div>
           <div class="stat-card primary" id="monthlyChartSummaryCard" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: center; padding: 14px 12px;">
             <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding-right: 8px; border-right: 1px solid #cbd5e1;">
-              <span class="stat-label" style="font-size: 12px;"><span id="monthlyChartSummaryYear">2026</span> 年度總買進台數</span>
+              <span class="stat-label" style="font-size: 12px;"><span id="monthlyChartSummaryYear">2026</span>年總買進台數</span>
               <div class="stat-value" style="font-size: 32px; line-height: 1.1; color: #000000;"><span id="monthlyChartTotalCount">0</span> <span style="font-size: 15px; font-weight: 700;">台</span></div>
             </div>
             <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 0 4px; border-right: 1px solid #cbd5e1;">
@@ -2386,7 +2386,7 @@
           </div>
           <div class="stat-card" style="padding: 14px 10px; gap: 14px;">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 0 4px;">
-              <span class="stat-label" id="monthlyChartTitle" style="font-size: 15px; font-weight: 800; color: #0f172a;">2026 年每月買進台數統計</span>
+              <span class="stat-label" id="monthlyChartTitle" style="font-size: 15px; font-weight: 800; color: #0f172a;">每月買進統計</span>
               <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 700; color: #475569;">
                 <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #f59e0b; display: inline-block;"></span>已售出</span>
                 <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #16a34a; display: inline-block;"></span>在庫</span>
@@ -4863,14 +4863,14 @@
           if (reportMonthlyChartGrid) reportMonthlyChartGrid.classList.remove("is-hidden");
 
           if (monthlyChartTitle) {
-            monthlyChartTitle.textContent = `${selYear} 年每月買進台數統計`;
+            monthlyChartTitle.textContent = "每月買進統計";
           }
 
           const monthlyChartProfitLabel = document.getElementById("monthlyChartProfitLabel");
           const monthlyChartSoldVehicleCount = document.getElementById("monthlyChartSoldVehicleCount");
           const monthlyChartTotalGrossProfit = document.getElementById("monthlyChartTotalGrossProfit");
           if (monthlyChartProfitLabel) {
-            monthlyChartProfitLabel.textContent = `${selYear} 年度已售出總額毛利`;
+            monthlyChartProfitLabel.textContent = `${selYear}年已售出總毛利`;
           }
 
           const monthlyData = Array.from({ length: 12 }, (_, idx) => ({
@@ -4931,7 +4931,7 @@
               col.style.cssText = "flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; position: relative;";
 
               const profitLabelHtml = d.sold > 0
-                ? `<div style="font-size: 12px; font-weight: 800; color: #b91c1c; margin-bottom: 8px; line-height: 1; white-space: nowrap; letter-spacing: -0.5px;">${profitVal}</div>`
+                ? `<div style="font-size: 11px; font-weight: 800; color: #b91c1c; margin-bottom: 8px; line-height: 1; white-space: nowrap; letter-spacing: -0.5px;">${profitVal}</div>`
                 : "";
 
               const totalLabelHtml = d.total > 0
