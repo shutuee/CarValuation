@@ -647,6 +647,26 @@
         background: #dbeafe;
       }
 
+      #searchFilterPurchasedBtn {
+        background: #16a34a;
+        border-color: #16a34a;
+        color: #ffffff;
+      }
+
+      #searchFilterPurchasedBtn:hover {
+        background: #15803d;
+        border-color: #15803d;
+        color: #ffffff;
+      }
+
+      #searchFilterPurchasedBtn.is-active {
+        background: #15803d;
+        border-color: #14532d;
+        color: #ffffff;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.25);
+        transform: translateY(1px);
+      }
+
       .report-stats-grid {
         display: flex;
         flex-direction: column;
@@ -1052,40 +1072,179 @@
         overflow: hidden;
       }
 
-      dialog#vehicleDetailDialog {
-        width: min(440px, calc(100vw - 20px));
-        max-width: calc(100vw - 20px) !important;
+      dialog#searchVehicleDialog {
+        width: min(680px, calc(100% - 20px));
         max-height: 88vh;
-        border-radius: 20px;
-        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: 16px;
         overflow: hidden;
-        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      }
+
+      .search-card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+        gap: 12px;
+        width: 100%;
+        padding: 4px 2px 12px;
+      }
+
+      .search-vehicle-card {
+        aspect-ratio: 1 / 1;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-top: 5px solid #2563eb;
+        border-radius: 14px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 4px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        transition: all 0.18s ease;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+
+      .search-vehicle-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+      }
+
+      .search-vehicle-card.type-ongoing { border-top-color: #2563eb; background: #eff6ff; }
+      .search-vehicle-card.type-purchased { border-top-color: #16a34a; background: #f0fdf4; }
+      .search-vehicle-card.type-sold { border-top-color: #f59e0b; background: #fffbeb; }
+
+      .search-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+
+      .search-card-badge {
+        font-size: 10px;
+        font-weight: 800;
+        color: #ffffff;
+        padding: 2px 6px;
+        border-radius: 10px;
+        white-space: nowrap;
+      }
+
+      .search-card-badge.type-ongoing { background: #2563eb; }
+      .search-card-badge.type-purchased { background: #16a34a; }
+      .search-card-badge.type-sold { background: #f59e0b; }
+
+      .search-card-date {
+        font-size: 12px;
+        font-weight: 800;
+        color: #475569;
+        white-space: nowrap;
+      }
+
+      .search-card-year {
+        font-size: 16px;
+        font-weight: 900;
+        color: #000000;
+        margin-right: 4px;
+      }
+
+      .search-card-middle {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        flex: 1;
+        min-height: 0;
+        text-align: center;
+      }
+
+      .search-card-model {
+        font-size: 17px;
+        font-weight: 900;
+        color: #0f172a;
+        line-height: 1.25;
+        word-break: break-word;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .search-card-meta {
+        font-size: 13px;
+        font-weight: 700;
+        color: #475569;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .search-card-prices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        border-top: 1px dashed rgba(100, 116, 139, 0.35);
+        padding-top: 10px;
+      }
+
+      .search-card-price-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 8px;
+        padding: 8px 6px;
+      }
+
+      .search-card-price-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        line-height: 1.2;
+      }
+
+      .search-card-price-val {
+        font-size: 19px;
+        font-weight: 900;
+        color: #0f172a;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      /* 車輛資料詳情彈窗樣式修復（與數據報告卡片視覺一致） */
+      dialog#vehicleDetailDialog {
+        width: min(500px, calc(100vw - 20px));
+        max-height: 88vh;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+        overflow: hidden;
       }
 
       .detail-hero-card {
-        padding: 16px;
-        border-radius: 14px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-left: 6px solid #2563eb;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        border-left: 5px solid #2563eb;
+        background: #eff6ff;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       }
 
-      .detail-hero-card.type-ongoing { border-left-color: #2563eb; background: #eff6ff; }
-      .detail-hero-card.type-purchased { border-left-color: #16a34a; background: #f0fdf4; }
-      .detail-hero-card.type-sold { border-left-color: #f59e0b; background: #fffbeb; }
+      .detail-hero-card.type-ongoing { border-color: #bfdbfe; border-left: 5px solid #2563eb; background: #eff6ff; }
+      .detail-hero-card.type-purchased { border-color: #bbf7d0; border-left: 5px solid #16a34a; background: #f0fdf4; }
+      .detail-hero-card.type-sold { border-color: #fde68a; border-left: 5px solid #f59e0b; background: #fffbeb; }
 
       .detail-badge {
         display: inline-flex;
         align-items: center;
         padding: 3px 10px;
         border-radius: 12px;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 800;
         color: #ffffff;
-        width: fit-content;
       }
 
       .detail-badge.type-ongoing { background: #2563eb; }
@@ -1102,40 +1261,23 @@
       .detail-info-item {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 10px 12px;
+        border-radius: 12px;
+        padding: 10px 14px;
         display: flex;
         flex-direction: column;
-        gap: 2px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        gap: 4px;
+        min-width: 0;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       }
 
       .detail-info-item.full-width {
         grid-column: 1 / -1;
       }
 
-      /* 僅針對已買入車輛的買進價卡片加上淺綠底色 */
-      .detail-info-item.purchased-deal-price {
-        background-color: #f0fdf4 !important;
-        border-color: #86efac !important;
-      }
-
-      /* 已售出車輛：買進價卡片（柔和黃底） */
-      .detail-info-item.sold-buy-price {
-        background-color: #fffbeb !important;
-        border-color: #fde68a !important;
-      }
-
-      /* 已售出車輛：賣出價卡片（深一階質感暖黃底與黃橘邊框） */
-      .detail-info-item.sold-sale-price {
-        background-color: #fef3c7 !important;
-        border-color: #fcd34d !important;
-      }
-
       .detail-info-label {
         font-size: 13px;
-        font-weight: 600;
-        color: #64748b;
+        font-weight: 700;
+        color: #475569;
       }
 
       .detail-info-val {
@@ -1143,29 +1285,45 @@
         font-weight: 800;
         color: #0f172a;
         word-break: break-word;
-        line-height: 1.35;
       }
 
-      .detail-info-input {
-        font-size: 18px;
-        font-weight: 800;
+      .detail-info-item.purchased-deal-price {
+        background: #f0fdf4;
+        border-color: #86efac;
+      }
+
+      .detail-info-item.sold-buy-price {
+        background: #fffbeb;
+        border-color: #fde68a;
+      }
+
+      .detail-info-item.sold-sale-price {
+        background: #fef3c7;
+        border-color: #fcd34d;
+      }
+
+      .detail-info-item.sold-sale-price .detail-info-val {
         color: #0f172a;
-        width: 100%;
-        border: 2px solid #2563eb;
-        border-radius: 8px;
-        padding: 4px 8px;
-        background: #ffffff !important;
-        outline: none;
-        box-sizing: border-box;
       }
 
+      /* 列表車型點擊連結顏色與底線還原（加深色彩對比） */
       .clickable-model {
+        font-weight: 900;
         text-decoration: underline;
+        text-underline-offset: 3px;
         cursor: pointer;
-        font-weight: 800;
       }
-      .clickable-model:hover {
-        opacity: 0.8;
+
+      .clickable-model.type-ongoing {
+        color: #1e3a8a;
+      }
+
+      .clickable-model.type-purchased {
+        color: #14532d;
+      }
+
+      .clickable-model.type-sold {
+        color: #78350f;
       }
 
       .clickable-model.type-ongoing {
@@ -1178,6 +1336,10 @@
 
       .clickable-model.type-sold {
         color: #b45309;
+      }
+
+      .clickable-model:hover {
+        opacity: 0.78;
       }
 
       /* Mandatory centering rule for Query Bonus Table across desktop and mobile devices */
@@ -1713,7 +1875,8 @@
         .action-buttons-group #openValuationBtn { flex: 1.3; }
         .action-buttons-group #openCalendarViewBtn { flex: 1.1; }
         .action-buttons-group #openReportModalBtn { flex: 1.1; }
-        .action-buttons-group #openWorkdayBtn { flex: 0.8; font-size: 18px !important; }
+        .action-buttons-group #openSearchVehicleBtn { flex: 0.75; font-size: 18px !important; }
+        .action-buttons-group #openWorkdayBtn { flex: 0.75; font-size: 18px !important; }
         .action-buttons-group button svg {
           width: 20px !important;
           height: 20px !important;
@@ -1763,6 +1926,8 @@
                   </svg>
                   數據
                 </button>
+
+                <button type="button" class="btn-black" id="openSearchVehicleBtn" title="搜尋全部車輛車型" style="font-size: 16px; font-weight: 800; min-width: 42px; height: 44px; padding: 0 12px; border-radius: 6px;">查</button>
 
                 <button type="button" class="btn-black" id="openWorkdayBtn" title="工作天數統計" style="font-size: 16px; font-weight: 800; min-width: 42px; height: 44px; padding: 0 12px; border-radius: 6px;">工</button>
               </div>
@@ -2198,6 +2363,13 @@
         </div>
 
         <div class="report-stats-grid is-hidden" id="reportMonthlyChartGrid">
+          <div class="stat-card primary" style="background: #fef2f2; border-color: #b91c1c;">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+              <span class="stat-label" id="monthlyChartProfitLabel" style="color: #475569;">2026 年度已售出總額毛利</span>
+              <span style="font-size: 13px; font-weight: 800; color: #475569;" id="monthlyChartSoldVehicleCount">0 台</span>
+            </div>
+            <div class="stat-value" style="color: #b91c1c;"><span id="monthlyChartTotalGrossProfit" style="font-size: 44px; font-weight: 900; line-height: 1.1;">0</span> <span style="font-size:18px; font-weight:700;">萬</span></div>
+          </div>
           <div class="stat-card" style="padding: 14px 10px; gap: 14px;">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 0 4px;">
               <span class="stat-label" id="monthlyChartTitle" style="font-size: 15px; font-weight: 800; color: #0f172a;">2026 年每月買進台數統計</span>
@@ -2207,7 +2379,7 @@
               </div>
             </div>
             <div style="width: 100%; overflow: hidden; padding-bottom: 4px;">
-              <div id="monthlyStackedChartContainer" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; height: 230px; width: 100%; padding: 24px 2px 0 2px; border-bottom: 2px solid #94a3b8; box-sizing: border-box;">
+              <div id="monthlyStackedChartContainer" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; height: 265px; width: 100%; padding: 42px 2px 0 2px; border-bottom: 2px solid #94a3b8; box-sizing: border-box;">
                 <!-- JS 動態生成 1~12 月堆疊長條圖 -->
               </div>
             </div>
@@ -2280,6 +2452,28 @@
           </table>
           <div class="empty-state" id="reportVehicleEmpty" style="padding: 24px 0;">
             <strong>無符合條件的車輛資料</strong>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="searchVehicleDialog">
+      <div class="modal-content-wrap" style="max-height: 88vh; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; flex-shrink: 0; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;">
+            <h2 style="margin:0; font-size:18px; font-weight:800; color:var(--text-main);">查詢車輛 <span id="searchVehicleCount" style="font-size:14px; font-weight:700; color:#64748b; margin-left:4px;">(0 台)</span></h2>
+            <button type="button" id="searchFilterPurchasedBtn" class="report-all-btn" style="min-height: 30px; height: 30px; padding: 0 10px; font-size: 13px; border-radius: 6px;">已買入</button>
+          </div>
+          <button class="secondary" type="button" id="closeSearchVehicleDialogBtn" style="min-height:36px; height:36px; padding:0 12px; border-radius:8px; flex-shrink: 0;">✕</button>
+        </div>
+        <div style="flex-shrink: 0;">
+          <input type="search" id="vehicleModelSearchInput" placeholder="輸入車型關鍵字" autocomplete="off" style="font-size:16px; font-weight:700; border: 2px solid #cbd5e1; border-radius: 10px; padding: 10px 14px;" />
+        </div>
+        <div style="flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 200px; max-height: 60vh;">
+          <div class="search-card-grid" id="searchVehicleCardGrid"></div>
+          <div class="empty-state" id="searchVehicleEmpty" style="padding: 36px 0;">
+            <strong>找不到符合的車型</strong>
+            <span>請嘗試其他關鍵字。</span>
           </div>
         </div>
       </div>
@@ -2640,6 +2834,14 @@
       const openWorkdayBtn = document.getElementById("openWorkdayBtn");
       const workdayDialog = document.getElementById("workdayDialog");
       const closeWorkdayDialogBtn = document.getElementById("closeWorkdayDialogBtn");
+      const openSearchVehicleBtn = document.getElementById("openSearchVehicleBtn");
+      const searchVehicleDialog = document.getElementById("searchVehicleDialog");
+      const closeSearchVehicleDialogBtn = document.getElementById("closeSearchVehicleDialogBtn");
+      const vehicleModelSearchInput = document.getElementById("vehicleModelSearchInput");
+      const searchVehicleCardGrid = document.getElementById("searchVehicleCardGrid");
+      const searchVehicleEmpty = document.getElementById("searchVehicleEmpty");
+      const searchVehicleCount = document.getElementById("searchVehicleCount");
+      const searchFilterPurchasedBtn = document.getElementById("searchFilterPurchasedBtn");
       const clearWorkdayBtn = document.getElementById("clearWorkdayBtn");
       const syncWorkdayBtn = document.getElementById("syncWorkdayBtn");
       const workdayYearSelect = document.getElementById("workdayYearSelect");
@@ -3469,6 +3671,100 @@
 
       if (closeWorkdayDialogBtn) {
         closeWorkdayDialogBtn.addEventListener("click", () => workdayDialog.close());
+      }
+
+      function renderSearchVehicleCards() {
+        if (!searchVehicleCardGrid) return;
+        const keyword = (vehicleModelSearchInput?.value || "").trim().toLowerCase();
+        const onlyPurchased = searchFilterPurchasedBtn && searchFilterPurchasedBtn.classList.contains("is-active");
+        const matched = records.filter(r => {
+          if (onlyPurchased && (!r.isPurchased || r.isSold)) return false;
+          if (!keyword) return true;
+          return String(r.model || "").toLowerCase().includes(keyword);
+        });
+
+        // 依日期由近到遠排序
+        matched.sort((a, b) => {
+          const dB = dateValueToNumber(b.boughtDate || b.receivedDate) || 0;
+          const dA = dateValueToNumber(a.boughtDate || a.receivedDate) || 0;
+          return dB - dA;
+        });
+
+        if (searchVehicleCount) searchVehicleCount.textContent = `(${matched.length} 台)`;
+        if (searchVehicleEmpty) searchVehicleEmpty.classList.toggle("is-visible", matched.length === 0);
+        searchVehicleCardGrid.innerHTML = "";
+
+        matched.forEach(item => {
+          let typeClass = "ongoing";
+          let statusText = "進行中";
+          if (item.isSold) {
+            typeClass = "sold";
+            statusText = "已售出";
+          } else if (item.isPurchased) {
+            typeClass = "purchased";
+            statusText = "已買入";
+          }
+
+          const verText = item.version || "-";
+          const colorText = item.color || "-";
+          const buyVal = item.actualDealPrice || "-";
+          const sellVal = item.salePrice || "-";
+          const boughtDateText = formatMMDD(item.boughtDate);
+
+          const card = document.createElement("div");
+          card.className = `search-vehicle-card type-${typeClass}`;
+          card.innerHTML = `
+            <div class="search-card-top">
+              <span class="search-card-badge type-${typeClass}">${statusText}</span>
+              ${boughtDateText ? `<span class="search-card-date">${boughtDateText}</span>` : ""}
+            </div>
+            <div class="search-card-middle">
+              <div class="search-card-model"><span class="search-card-year">${item.year || "-"}</span>${item.model || "未命名"}</div>
+              <div class="search-card-meta">${verText} ｜ ${colorText}</div>
+            </div>
+            <div class="search-card-prices">
+              <div class="search-card-price-box">
+                <span class="search-card-price-label">買進</span>
+                <span class="search-card-price-val">${buyVal}</span>
+              </div>
+              <div class="search-card-price-box">
+                <span class="search-card-price-label">賣出</span>
+                <span class="search-card-price-val is-sell">${sellVal}</span>
+              </div>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            openVehicleDetailModal(item.id);
+          });
+          searchVehicleCardGrid.appendChild(card);
+        });
+      }
+
+      if (openSearchVehicleBtn && searchVehicleDialog) {
+        openSearchVehicleBtn.addEventListener("click", () => {
+          if (vehicleModelSearchInput) vehicleModelSearchInput.value = "";
+          if (searchFilterPurchasedBtn) searchFilterPurchasedBtn.classList.remove("is-active");
+          renderSearchVehicleCards();
+          searchVehicleDialog.showModal();
+          setTimeout(() => {
+            if (vehicleModelSearchInput) vehicleModelSearchInput.focus();
+          }, 50);
+        });
+      }
+
+      if (searchFilterPurchasedBtn) {
+        searchFilterPurchasedBtn.addEventListener("click", () => {
+          searchFilterPurchasedBtn.classList.toggle("is-active");
+          renderSearchVehicleCards();
+        });
+      }
+
+      if (closeSearchVehicleDialogBtn && searchVehicleDialog) {
+        closeSearchVehicleDialogBtn.addEventListener("click", () => searchVehicleDialog.close());
+      }
+
+      if (vehicleModelSearchInput) {
+        vehicleModelSearchInput.addEventListener("input", renderSearchVehicleCards);
       }
 
       if (clearWorkdayBtn) {
@@ -4556,11 +4852,19 @@
             monthlyChartTitle.textContent = `${selYear} 年每月買進台數統計`;
           }
 
+          const monthlyChartProfitLabel = document.getElementById("monthlyChartProfitLabel");
+          const monthlyChartSoldVehicleCount = document.getElementById("monthlyChartSoldVehicleCount");
+          const monthlyChartTotalGrossProfit = document.getElementById("monthlyChartTotalGrossProfit");
+          if (monthlyChartProfitLabel) {
+            monthlyChartProfitLabel.textContent = `${selYear} 年度已售出總額毛利`;
+          }
+
           const monthlyData = Array.from({ length: 12 }, (_, idx) => ({
             month: idx + 1,
             sold: 0,
             unsold: 0,
-            total: 0
+            total: 0,
+            profit: 0
           }));
 
           records.forEach(r => {
@@ -4571,6 +4875,10 @@
             if (mNum >= 1 && mNum <= 12) {
               if (r.isSold) {
                 monthlyData[mNum - 1].sold += 1;
+                const buyVal = parsePriceInWan(r.actualDealPrice);
+                const sellVal = parsePriceInWan(r.salePrice);
+                const repairVal = parseRepairCostInWan(r.repairItems);
+                monthlyData[mNum - 1].profit += (sellVal - buyVal - repairVal);
               } else {
                 monthlyData[mNum - 1].unsold += 1;
               }
@@ -4579,7 +4887,12 @@
           });
 
           const maxTotal = Math.max(1, ...monthlyData.map(d => d.total));
-          const maxBarHeightPx = 175;
+          const maxBarHeightPx = 165;
+
+          const annualSoldVehiclesForChart = monthlyData.reduce((acc, d) => acc + d.sold, 0);
+          const annualProfitForChart = Math.round(monthlyData.reduce((acc, d) => acc + d.profit, 0) * 100) / 100;
+          if (monthlyChartSoldVehicleCount) monthlyChartSoldVehicleCount.textContent = `${annualSoldVehiclesForChart} 台`;
+          if (monthlyChartTotalGrossProfit) monthlyChartTotalGrossProfit.textContent = String(annualProfitForChart);
 
           if (monthlyStackedChartContainer) {
             monthlyStackedChartContainer.innerHTML = "";
@@ -4587,9 +4900,14 @@
               const totalHeightPx = d.total > 0 ? Math.max(22, Math.round((d.total / maxTotal) * maxBarHeightPx)) : 0;
               const soldHeightPx = d.total > 0 ? Math.round((d.sold / d.total) * totalHeightPx) : 0;
               const unsoldHeightPx = Math.max(0, totalHeightPx - soldHeightPx);
+              const profitVal = Math.round(d.profit * 100) / 100;
 
               const col = document.createElement("div");
               col.style.cssText = "flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; position: relative;";
+
+              const profitLabelHtml = d.sold > 0
+                ? `<div style="font-size: 12px; font-weight: 800; color: #b91c1c; margin-bottom: 8px; line-height: 1; white-space: nowrap; letter-spacing: -0.5px;">${profitVal}</div>`
+                : "";
 
               const totalLabelHtml = d.total > 0
                 ? `<div style="font-size: 14px; font-weight: 900; color: #0f172a; margin-bottom: 4px; line-height: 1;">${d.total}</div>`
@@ -4604,6 +4922,7 @@
                 : "";
 
               col.innerHTML = `
+                ${profitLabelHtml}
                 ${totalLabelHtml}
                 <div style="width: 80%; max-width: 26px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;">
                   ${soldBlockHtml}
