@@ -2370,6 +2370,20 @@
             </div>
             <div class="stat-value" style="color: #b91c1c;"><span id="monthlyChartTotalGrossProfit" style="font-size: 44px; font-weight: 900; line-height: 1.1;">0</span> <span style="font-size:18px; font-weight:700;">萬</span></div>
           </div>
+          <div class="stat-card primary" id="monthlyChartSummaryCard" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: center; padding: 14px 12px;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding-right: 8px; border-right: 1px solid #cbd5e1;">
+              <span class="stat-label" style="font-size: 12px;"><span id="monthlyChartSummaryYear">2026</span> 年度總買進台數</span>
+              <div class="stat-value" style="font-size: 32px; line-height: 1.1; color: #000000;"><span id="monthlyChartTotalCount">0</span> <span style="font-size: 15px; font-weight: 700;">台</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 0 4px; border-right: 1px solid #cbd5e1;">
+              <span class="stat-label" style="font-size: 12px;">在庫</span>
+              <div class="stat-value" style="font-size: 32px; line-height: 1.1; color: #16a34a;"><span id="monthlyChartUnsoldCount">0</span> <span style="font-size: 15px; font-weight: 700;">台</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding-left: 8px;">
+              <span class="stat-label" style="font-size: 12px;">已售出</span>
+              <div class="stat-value" style="font-size: 32px; line-height: 1.1; color: #d97706;"><span id="monthlyChartSoldCount">0</span> <span style="font-size: 15px; font-weight: 700;">台</span></div>
+            </div>
+          </div>
           <div class="stat-card" style="padding: 14px 10px; gap: 14px;">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 0 4px;">
               <span class="stat-label" id="monthlyChartTitle" style="font-size: 15px; font-weight: 800; color: #0f172a;">2026 年每月買進台數統計</span>
@@ -4890,9 +4904,20 @@
           const maxBarHeightPx = 165;
 
           const annualSoldVehiclesForChart = monthlyData.reduce((acc, d) => acc + d.sold, 0);
+          const annualUnsoldVehiclesForChart = monthlyData.reduce((acc, d) => acc + d.unsold, 0);
+          const annualTotalVehiclesForChart = monthlyData.reduce((acc, d) => acc + d.total, 0);
           const annualProfitForChart = Math.round(monthlyData.reduce((acc, d) => acc + d.profit, 0) * 100) / 100;
           if (monthlyChartSoldVehicleCount) monthlyChartSoldVehicleCount.textContent = `${annualSoldVehiclesForChart} 台`;
           if (monthlyChartTotalGrossProfit) monthlyChartTotalGrossProfit.textContent = String(annualProfitForChart);
+
+          const monthlyChartSummaryYear = document.getElementById("monthlyChartSummaryYear");
+          const monthlyChartTotalCount = document.getElementById("monthlyChartTotalCount");
+          const monthlyChartUnsoldCount = document.getElementById("monthlyChartUnsoldCount");
+          const monthlyChartSoldCount = document.getElementById("monthlyChartSoldCount");
+          if (monthlyChartSummaryYear) monthlyChartSummaryYear.textContent = selYear;
+          if (monthlyChartTotalCount) monthlyChartTotalCount.textContent = String(annualTotalVehiclesForChart);
+          if (monthlyChartUnsoldCount) monthlyChartUnsoldCount.textContent = String(annualUnsoldVehiclesForChart);
+          if (monthlyChartSoldCount) monthlyChartSoldCount.textContent = String(annualSoldVehiclesForChart);
 
           if (monthlyStackedChartContainer) {
             monthlyStackedChartContainer.innerHTML = "";
