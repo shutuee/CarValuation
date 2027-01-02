@@ -2860,6 +2860,30 @@
       const searchVehicleCount = document.getElementById("searchVehicleCount");
       const searchFilterPurchasedBtn = document.getElementById("searchFilterPurchasedBtn");
       const searchQuickModelBtns = document.getElementById("searchQuickModelBtns");
+      const vehicleDetailDialog = document.getElementById("vehicleDetailDialog");
+      const editVehicleDetailBtn = document.getElementById("editVehicleDetailBtn");
+      const closeVehicleDetailDialogBtn = document.getElementById("closeVehicleDetailDialogBtn");
+      const detailHeroCard = document.getElementById("detailHeroCard");
+      const detailStatusBadge = document.getElementById("detailStatusBadge");
+      const detailSource = document.getElementById("detailSource");
+      const detailModelTitle = document.getElementById("detailModelTitle");
+      const detailGridContent = document.getElementById("detailGridContent");
+      let currentDetailRecordId = "";
+
+      if (closeVehicleDetailDialogBtn && vehicleDetailDialog) {
+        closeVehicleDetailDialogBtn.addEventListener("click", () => {
+          vehicleDetailDialog.close();
+        });
+      }
+
+      if (editVehicleDetailBtn && vehicleDetailDialog) {
+        editVehicleDetailBtn.addEventListener("click", () => {
+          const rec = records.find(r => r.id === currentDetailRecordId);
+          vehicleDetailDialog.close();
+          if (rec) setFormData(rec);
+        });
+      }
+
       const clearWorkdayBtn = document.getElementById("clearWorkdayBtn");
       const syncWorkdayBtn = document.getElementById("syncWorkdayBtn");
       function renderQuickModelButtons() {
