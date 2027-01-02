@@ -2474,11 +2474,14 @@
     <dialog id="searchVehicleDialog">
       <div class="modal-content-wrap" style="max-height: 88vh; display: flex; flex-direction: column;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; flex-shrink: 0; gap: 8px;">
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;">
-            <h2 style="margin:0; font-size:18px; font-weight:800; color:var(--text-main);">查詢車輛 <span id="searchVehicleCount" style="font-size:14px; font-weight:700; color:#64748b; margin-left:4px;">(0 台)</span></h2>
-            <button type="button" id="searchFilterPurchasedBtn" class="report-all-btn" style="min-height: 30px; height: 30px; padding: 0 10px; font-size: 13px; border-radius: 6px;">已買入</button>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1;">
+            <h2 style="margin:0; font-size:18px; font-weight:800; color:var(--text-main); white-space:nowrap;">查詢車輛 <span id="searchVehicleCount" style="font-size:14px; font-weight:700; color:#64748b; margin-left:4px;">(0 台)</span></h2>
+            <div id="searchQuickModelBtns" style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;"></div>
           </div>
-          <button class="secondary" type="button" id="closeSearchVehicleDialogBtn" style="min-height:36px; height:36px; padding:0 12px; border-radius:8px; flex-shrink: 0;">✕</button>
+          <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <button type="button" id="searchFilterPurchasedBtn" class="report-all-btn" style="min-height: 36px; height: 36px; padding: 0 12px; font-size: 13px; border-radius: 8px;">已買入</button>
+            <button class="secondary" type="button" id="closeSearchVehicleDialogBtn" style="min-height:36px; height:36px; padding:0 12px; border-radius:8px; flex-shrink: 0;">✕</button>
+          </div>
         </div>
         <div style="flex-shrink: 0;">
           <input type="search" id="vehicleModelSearchInput" placeholder="輸入車型關鍵字" autocomplete="off" style="font-size:16px; font-weight:700; border: 2px solid #cbd5e1; border-radius: 10px; padding: 10px 14px;" />
@@ -2856,35 +2859,77 @@
       const searchVehicleEmpty = document.getElementById("searchVehicleEmpty");
       const searchVehicleCount = document.getElementById("searchVehicleCount");
       const searchFilterPurchasedBtn = document.getElementById("searchFilterPurchasedBtn");
+      const searchQuickModelBtns = document.getElementById("searchQuickModelBtns");
       const clearWorkdayBtn = document.getElementById("clearWorkdayBtn");
       const syncWorkdayBtn = document.getElementById("syncWorkdayBtn");
-      const workdayYearSelect = document.getElementById("workdayYearSelect");
-      const workdayMonthSelect = document.getElementById("workdayMonthSelect");
-      const targetWorkdaysCount = document.getElementById("targetWorkdaysCount");
-      const actualWorkedCount = document.getElementById("actualWorkedCount");
-      const workdayCalendarGrid = document.getElementById("workdayCalendarGrid");
+      function renderQuickModelButtons() {
+        if (!searchQuickModelBtns) return;
+        const counts = {};
+        records.forEach(r => {
+          if (!r.isPurchased && !r.isSold) return;
+          const m = String(r.model || "").trim();
+          if (!m) return;
+          if (m.toLowerCase().includes("x1")) return;
+          counts[m] = (counts[m] || 0) + 1;
+        });
 
-      const vehicleDetailDialog = document.getElementById("vehicleDetailDialog");
-      const closeVehicleDetailDialogBtn = document.getElementById("closeVehicleDetailDialogBtn");
-      const editVehicleDetailBtn = document.getElementById("editVehicleDetailBtn");
-      const detailHeroCard = document.getElementById("detailHeroCard");
-      const detailStatusBadge = document.getElementById("detailStatusBadge");
-      const detailSource = document.getElementById("detailSource");
-      const detailModelTitle = document.getElementById("detailModelTitle");
-      const detailGridContent = document.getElementById("detailGridContent");
+        const top3 = Object.entries(counts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(entry => entry[0]);
 
-      let currentDetailRecordId = null;
+        const currentKw = (vehicleModelSearchInput?.value || "").trim().toLowerCase();
+        searchQuickModelBtns.innerHTML = "";
 
-      if (closeVehicleDetailDialogBtn) {
-        closeVehicleDetailDialogBtn.addEventListener("click", () => vehicleDetailDialog.close());
+        top3.forEach(modelName => {
+          const btn = document.createElement("button");
+          const isActive = currentKw === modelName.toLowerCase();
+          btn.type = "button";
+          btn.className = "report-all-btn" + (isActive ? " is-active" : "");
+          btn.style.cssText = "min-height: 28px; height: 28px; padding: 0 8px; font-size: 12px; border-radius: 6px; font-weight: 800;";
+          btn.textContent = modelName;
+          btn.addEventListener("click", () => {
+            if (!vehicleModelSearchInput) return;
+            if (vehicleModelSearchInput.value.trim().toLowerCase() === modelName.toLowerCase()) {
+              vehicleModelSearchInput.value = "";
+            } else {
+              vehicleModelSearchInput.value = modelName;
+            }
+            renderSearchVehicleCards();
+            renderQuickModelButtons();
+          });
+          searchQuickModelBtns.appendChild(btn);
+        });
       }
 
-      if (editVehicleDetailBtn) {
-        editVehicleDetailBtn.addEventListener("click", () => {
-          if (!currentDetailRecordId) return;
-          const rec = records.find(r => r.id === currentDetailRecordId);
-          vehicleDetailDialog.close();
-          if (rec) setFormData(rec);
+      if (openSearchVehicleBtn && searchVehicleDialog) {
+        openSearchVehicleBtn.addEventListener("click", () => {
+          if (vehicleModelSearchInput) vehicleModelSearchInput.value = "";
+          if (searchFilterPurchasedBtn) searchFilterPurchasedBtn.classList.remove("is-active");
+          renderQuickModelButtons();
+          renderSearchVehicleCards();
+          searchVehicleDialog.showModal();
+          setTimeout(() => {
+            if (vehicleModelSearchInput) vehicleModelSearchInput.focus();
+          }, 50);
+        });
+      }
+
+      if (searchFilterPurchasedBtn) {
+        searchFilterPurchasedBtn.addEventListener("click", () => {
+          searchFilterPurchasedBtn.classList.toggle("is-active");
+          renderSearchVehicleCards();
+        });
+      }
+
+      if (closeSearchVehicleDialogBtn && searchVehicleDialog) {
+        closeSearchVehicleDialogBtn.addEventListener("click", () => searchVehicleDialog.close());
+      }
+
+      if (vehicleModelSearchInput) {
+        vehicleModelSearchInput.addEventListener("input", () => {
+          renderSearchVehicleCards();
+          renderQuickModelButtons();
         });
       }
 
@@ -3752,33 +3797,6 @@
           });
           searchVehicleCardGrid.appendChild(card);
         });
-      }
-
-      if (openSearchVehicleBtn && searchVehicleDialog) {
-        openSearchVehicleBtn.addEventListener("click", () => {
-          if (vehicleModelSearchInput) vehicleModelSearchInput.value = "";
-          if (searchFilterPurchasedBtn) searchFilterPurchasedBtn.classList.remove("is-active");
-          renderSearchVehicleCards();
-          searchVehicleDialog.showModal();
-          setTimeout(() => {
-            if (vehicleModelSearchInput) vehicleModelSearchInput.focus();
-          }, 50);
-        });
-      }
-
-      if (searchFilterPurchasedBtn) {
-        searchFilterPurchasedBtn.addEventListener("click", () => {
-          searchFilterPurchasedBtn.classList.toggle("is-active");
-          renderSearchVehicleCards();
-        });
-      }
-
-      if (closeSearchVehicleDialogBtn && searchVehicleDialog) {
-        closeSearchVehicleDialogBtn.addEventListener("click", () => searchVehicleDialog.close());
-      }
-
-      if (vehicleModelSearchInput) {
-        vehicleModelSearchInput.addEventListener("input", renderSearchVehicleCards);
       }
 
       if (clearWorkdayBtn) {
